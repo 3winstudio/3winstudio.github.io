@@ -1,3 +1,5 @@
+---
+---
 <!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3 Win Studio | নির্বাচনী গান</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
@@ -42,11 +44,11 @@ const t=`নতুন অর্ডার\nনাম: ${d.get('n')}\nফোন: $
 location.href='https://wa.me/8801777847565?text='+encodeURIComponent(t)}
 
 const N={male:'পুরুষ কণ্ঠের গান',female:'নারী কণ্ঠের গান',folk:'গ্রামীণ ও লোকজ গান',modern:'আধুনিক নির্বাচনী গান',songlap:'নির্বাচনী সংলাপ',miking:'মাইকিং প্রচারণা'};
-let files=null,cur='male';
+const files=[{% for f in site.static_files %}{{ f.name | jsonify }},{% endfor %}].filter(n=>/\.(mp3|m4a)$/i.test(n));
+let cur='male';
 const say=t=>{const p=document.createElement('p');p.className='row';p.textContent=t;list.append(p)};
 function show(){lt.textContent=N[cur];list.textContent='';
-if(!files)return say('গান লোড হচ্ছে…');
-const a=files.filter(n=>n.toLowerCase().startsWith(cur+'_'));
+const a=files.filter(n=>new RegExp('^'+cur+'[ _-]','i').test(n));
 if(!a.length)return say('এই বিভাগের গান শিগগিরই আসছে।');
 a.forEach(n=>{const d=document.createElement('div');d.className='row';
 const t=document.createElement('b');t.textContent=n.slice(cur.length+1,-4).replace(/[-_]/g,' ');
@@ -55,8 +57,4 @@ d.append(t,s);list.append(d)})}
 document.querySelectorAll('.cat').forEach(c=>c.onclick=()=>{cur=c.dataset.k;show()});
 document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(x=>x!==e.target&&x.pause()),true);
 show();
-fetch('https://api.github.com/repos/3winstudio/3winstudio.github.io/contents/')
-.then(r=>{if(!r.ok)throw 0;return r.json()})
-.then(j=>{files=j.map(f=>f.name).filter(n=>/\.(mp3|m4a)$/i.test(n));show()})
-.catch(()=>{list.textContent='';say('গান লোড হয়নি। কিছুক্ষণ পরে পেজ রিফ্রেশ করুন।')});
 </script></body></html>
